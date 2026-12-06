@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPIKE Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="Kembali ke beranda SPIKE">SPIKE <span class="badge-demo">Demo</span></a>
+    <div class="role" role="group" aria-label="Lihat sebagai">
+      <span class="role-label">Lihat sebagai</span>
+      <button type="button" data-role="mahasiswa" aria-pressed="true">Mahasiswa</button>
+      <button type="button" data-role="staff" aria-pressed="false">Staff</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Menu"></nav>
+</header>
+<div class="notice">Semua data di halaman ini adalah <b>data dummy</b> untuk demo pameran.</div>
+<main id="app" tabindex="-1"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

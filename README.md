@@ -7,8 +7,22 @@ Flowchart alur layanan dan Gantt chart inisiasi **SPIKE** (Student Performance I
 | `index.html` | Beranda, berisi tautan ke kedua grafik |
 | `flowchart.html` | Flowchart alur layanan SPIKE |
 | `gantt.html` | Gantt chart inisiasi 12 minggu |
+| `demo/` | Demo web statis untuk pameran (tampilan Mahasiswa dan Staff) |
 
 Semua file berupa HTML + CSS biasa, tanpa build step. Buka langsung di browser untuk melihat hasilnya.
+
+## Demo web (`demo/`)
+
+Demo statis tanpa server, semua datanya dummy. Tombol **Lihat sebagai: Mahasiswa / Staff** di kanan atas berpindah antara dua tampilan.
+
+- **Mahasiswa:** katalog lomba, chatbot *Tanya Pengalaman*, pre-test minat, formulir layanan, galeri prestasi.
+- **Staff:** dashboard, kurasi lomba, monitoring scraping, antrian layanan, dokumen RAG, database mentor.
+
+Catatan:
+
+- Data ada di `demo/data.js`. Strukturnya mengikuti repo [SPIKE-Competition-Searching](https://github.com/fajrialfarizy/SPIKE-Competition-Searching) dan [SPIKE-RAG](https://github.com/fajrialfarizy/SPIKE-RAG), jadi nanti bisa diganti data asli.
+- Chatbot di sini adalah **simulasi**: pencarian kata kunci di potongan laporan dummy, lalu jawaban disusun dengan sitasi. RAG asli (ChromaDB + LLM) butuh backend.
+- Kiriman formulir dan hasil kurasi tersimpan di browser yang dipakai (localStorage). Pakai tombol **Reset data demo** di Dashboard Staff sebelum pengunjung berikutnya.
 
 ## Cara berkontribusi
 
