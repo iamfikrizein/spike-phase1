@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Gantt Inisiasi SPIKE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2F5BD3}a:hover{color:#1E3F9E}
+.row{display:grid;grid-template-columns:380px minmax(0,1fr);align-items:stretch;border-bottom:1px solid #E4E6EB}
+.lbl{padding:8px 20px 8px 0;display:flex;flex-direction:column;justify-content:center}
+.track{position:relative;background-image:repeating-linear-gradient(to right,transparent 0,transparent calc(100% / 12 - 1px),#E4E6EB calc(100% / 12 - 1px),#E4E6EB calc(100% / 12))}
+.bar{position:absolute;top:50%;transform:translateY(-50%);height:26px;border-radius:6px;box-sizing:border-box;padding:0 10px;display:flex;align-items:center;color:#FFFFFF;font-size:12px;font-weight:600;white-space:nowrap}
+.ms{position:absolute;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);background:#1C2230;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.dot{position:absolute;top:50%;width:12px;height:12px;border-radius:6px;transform:translate(-50%,-50%);background:#4A5060}
+</style>
+<style>body{background:#F7F7F5;overflow-x:auto}</style>
+</head>
+<body>
+<div style="width: 1440px; height: 1500px; box-sizing: border-box; padding: 56px 64px; background: #F7F7F5; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1C2230; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 36px; line-height: 44px; font-weight: 800; letter-spacing: -0.5px">Gantt Chart — Inisiasi SPIKE Phase 1</h1>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #4A5060">Rencana 12 minggu · 2 November 2026 – 24 Januari 2027</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 20px; font-size: 13px; line-height: 20px; color: #3D4352; max-width: 520px">
+<span style="display: inline-flex; align-items: center; gap: 8px"><span style="display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: #2F5BD3"></span>Kelembagaan</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span style="display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: #0E7470"></span>Fondasi</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span style="display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: #B45309"></span>Kampanye</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span style="display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: #6D3FC0"></span>Layanan</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span style="display: inline-block; width: 14px; height: 14px; background: #1C2230; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%)"></span>Milestone</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #DCDFE5; border-radius: 14px; padding: 8px 24px 12px">
+
+<div class="row" style="border-bottom: 2px solid #C9CDD5">
+<div class="lbl" style="font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: #4A5060">KEGIATAN · PENANGGUNG JAWAB</div>
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); font-size: 12px; color: #4A5060; text-align: center">
+<div style="grid-column: 1 / 6; padding: 8px 0 4px; font-weight: 700; border-left: 1px solid #E4E6EB">November 2026</div>
+<div style="grid-column: 6 / 10; padding: 8px 0 4px; font-weight: 700; border-left: 1px solid #E4E6EB">Desember 2026</div>
+<div style="grid-column: 10 / 13; padding: 8px 0 4px; font-weight: 700; border-left: 1px solid #E4E6EB">Januari 2027</div>
+<div style="padding: 4px 0 8px; line-height: 16px">M1<br><span style="font-weight: 600; color: #1C2230">2 Nov</span></div><div style="padding: 4px 0 8px; line-height: 16px">M2<br><span style="font-weight: 600; color: #1C2230">9 Nov</span></div><div style="padding: 4px 0 8px; line-height: 16px">M3<br><span style="font-weight: 600; color: #1C2230">16 Nov</span></div><div style="padding: 4px 0 8px; line-height: 16px">M4<br><span style="font-weight: 600; color: #1C2230">23 Nov</span></div><div style="padding: 4px 0 8px; line-height: 16px">M5<br><span style="font-weight: 600; color: #1C2230">30 Nov</span></div><div style="padding: 4px 0 8px; line-height: 16px">M6<br><span style="font-weight: 600; color: #1C2230">7 Des</span></div><div style="padding: 4px 0 8px; line-height: 16px">M7<br><span style="font-weight: 600; color: #1C2230">14 Des</span></div><div style="padding: 4px 0 8px; line-height: 16px">M8<br><span style="font-weight: 600; color: #1C2230">21 Des</span></div><div style="padding: 4px 0 8px; line-height: 16px">M9<br><span style="font-weight: 600; color: #1C2230">28 Des</span></div><div style="padding: 4px 0 8px; line-height: 16px">M10<br><span style="font-weight: 600; color: #1C2230">4 Jan</span></div><div style="padding: 4px 0 8px; line-height: 16px">M11<br><span style="font-weight: 600; color: #1C2230">11 Jan</span></div><div style="padding: 4px 0 8px; line-height: 16px">M12<br><span style="font-weight: 600; color: #1C2230">18 Jan</span></div>
+</div>
+</div>
+
+<div style="padding: 14px 0 6px; font-size: 13px; font-weight: 700; color: #2F5BD3; letter-spacing: 0.4px">FASE 1 · KELEMBAGAAN</div>
+<div class="row" style="min-height: 54px">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">Validasi mekanisme dengan KEMA &amp; Fakultas/Ditmawa</span><span style="font-size: 12px; color: #5B6170">Relasi kelembagaan</span></div>
+<div class="track"><div class="bar" style="left: 0%; width: 25%; background: #2F5BD3">2–22 Nov</div></div>
+</div>
+<div class="row" style="min-height: 54px">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">Koordinasi dengan Ormawa: info lomba &amp; promosi</span><span style="font-size: 12px; color: #5B6170">Relasi kelembagaan</span></div>
+<div class="track"><div class="bar" style="left: 8.3333%; width: 25%; background: #2F5BD3">9–29 Nov</div></div>
+</div>
+<div class="row" style="min-height: 44px">
+<div class="lbl"><span style="font-size: 13px; font-weight: 600; color: #3D4352">◆ Alur &amp; kewenangan disepakati · 22 Nov</span></div>
+<div class="track"><div class="ms" style="left: 25%"></div></div>
+</div>
+
+<div style="padding: 14px 0 6px; font-size: 13px; font-weight: 700; color: #0E7470; letter-spacing: 0.4px">FASE 2 · FONDASI OPERASIONAL</div>
+<div class="row" style="min-height: 54px">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">SOP minimum: mentoring, anggaran, pelaporan, evaluasi</span><span style="font-size: 12px; color: #5B6170">Operasional &amp; koordinasi · Orang 1</span></div>
+<div class="track"><div class="bar" style="left: 16.6667%; width: 33.3333%; background: #0E7470">16 Nov – 13 Des</div></div>
+</div>
+<div class="row" style="min-height: 54px">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">Kalender &amp; database informasi lomba</span><span style="font-size: 12px; color: #5B6170">Orang 2</span></div>
+<div class="track"><div class="bar" style="left: 25%; width: 25%; background: #0E7470">23 Nov – 13 Des</div></div>
+</div>
+<div class="row" style="min-height: 54px">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">Knowledge warehouse: folder bersama + database mentor &amp; evaluasi</span><span style="font-size: 12px; color: #5B6170">Data &amp; knowledge warehouse · Orang 3</span></div>
+<div class="track"><div class="bar" style="left: 25%; width: 33.3333%; background: #0E7470">23 Nov – 20 Des</div></div>
+</div>
+<div class="row" style="min-height: 54px">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">Team matchmaking: kategori lomba, pre-test minat, modul per lomba</span><span style="font-size: 12px; color: #5B6170">Orang 4</span></div>
+<div class="track"><div class="bar" style="left: 33.3333%; width: 33.3333%; background: #0E7470">30 Nov – 27 Des</div></div>
+</div>
+<div class="row" style="min-height: 44px">
+<div class="lbl"><span style="font-size: 13px; font-weight: 600; color: #3D4352">◆ SOP v1 &amp; knowledge warehouse siap · 13 Des</span></div>
+<div class="track"><div class="ms" style="left: 50%"></div></div>
+</div>
+
+<div style="padding: 14px 0 6px; font-size: 13px; font-weight: 700; color: #B45309; letter-spacing: 0.4px">FASE 3 · KAMPANYE KONTEN &amp; REKRUTMEN</div>
+<div class="row" style="min-height: 54px">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">Seri 1 Awareness: Why Ikut Lomba?, Kenalan dengan SPIKE</span><span style="font-size: 12px; color: #5B6170">Konten &amp; publikasi · Orang 6 &amp; 7</span></div>
+<div class="track"><div class="bar" style="left: 41.6667%; width: 16.6667%; background: #B45309">7–20 Des</div></div>
+</div>
+<div class="row" style="min-height: 54px">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">Seri 2 Competition 101: BCC, BPC, Esai, KTI</span><span style="font-size: 12px; color: #5B6170">Konten &amp; publikasi · domain owner</span></div>
+<div class="track"><div class="bar" style="left: 50%; width: 25%; background: #B45309">14 Des – 3 Jan</div></div>
+</div>
+<div class="row" style="min-height: 54px">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">Seri 3 Service Guide: mentoring, anggaran, pelaporan</span><span style="font-size: 12px; color: #5B6170">Konten &amp; publikasi · Orang 1</span></div>
+<div class="track"><div class="bar" style="left: 58.3333%; width: 25%; background: #B45309">21 Des – 10 Jan</div></div>
+</div>
+<div class="row" style="min-height: 54px">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">Rekrutmen anggota &amp; penjaringan mahasiswa</span><span style="font-size: 12px; color: #5B6170">Komunitas &amp; publikasi</span></div>
+<div class="track"><div class="bar" style="left: 50%; width: 33.3333%; background: #B45309">14 Des – 10 Jan</div></div>
+</div>
+
+<div style="padding: 14px 0 6px; font-size: 13px; font-weight: 700; color: #6D3FC0; letter-spacing: 0.4px">FASE 4 · LAYANAN PERDANA</div>
+<div class="row" style="min-height: 44px">
+<div class="lbl"><span style="font-size: 13px; font-weight: 600; color: #3D4352">◆ Layanan SPIKE dibuka · 4 Jan 2027</span></div>
+<div class="track"><div class="ms" style="left: 75%"></div></div>
+</div>
+<div class="row" style="min-height: 54px">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">Uji alur pada lomba yang sedang berjalan</span><span style="font-size: 12px; color: #5B6170">Mentoring · Orang 5 + seluruh pengurus</span></div>
+<div class="track"><div class="bar" style="left: 75%; width: 25%; background: #6D3FC0">4–24 Jan</div></div>
+</div>
+<div class="row" style="min-height: 54px">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">Evaluasi pascalomba &amp; Seri 4 Achievement &amp; Learning</span><span style="font-size: 12px; color: #5B6170">Orang 3 · Orang 6 &amp; 7</span></div>
+<div class="track"><div class="bar" style="left: 91.6667%; width: 8.3333%; background: #6D3FC0; padding: 0 6px; font-size: 11px">18–24 Jan</div></div>
+</div>
+
+<div style="padding: 14px 0 6px; font-size: 13px; font-weight: 700; color: #4A5060; letter-spacing: 0.4px">RUTIN</div>
+<div class="row" style="min-height: 54px; border-bottom: none">
+<div class="lbl"><span style="font-size: 14px; font-weight: 600">Internal knowledge-sharing tiap 2 minggu</span><span style="font-size: 12px; color: #5B6170">Bergiliran per cabang lomba</span></div>
+<div class="track"><div class="dot" style="left: 12.5%"></div><div class="dot" style="left: 29.1667%"></div><div class="dot" style="left: 45.8333%"></div><div class="dot" style="left: 62.5%"></div><div class="dot" style="left: 79.1667%"></div><div class="dot" style="left: 95.8333%"></div></div>
+</div>
+</div>
+
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #4A5060; max-width: 960px">Mulai Senin, 2 November 2026; setiap minggu berjalan Senin–Minggu. M8–M9 bertepatan dengan libur Natal &amp; Tahun Baru, jadi beban kegiatan di periode itu sebaiknya ringan. Durasi masih estimasi — sesuaikan dengan kalender akademik dan jadwal lomba yang dibidik.</p>
+</div>
+</body>
+</html>
