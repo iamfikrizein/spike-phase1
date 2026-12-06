@@ -4,6 +4,8 @@
   "use strict";
 
   const SEED = window.SPIKE_DATA;
+  const RAG_API_URL = ((window.SPIKE_CONFIG && window.SPIKE_CONFIG.ragApiUrl) || "").replace(/\/+$/, "");
+  const RAG_TIMEOUT_MS = 30000;
   const STORE_KEY = "spike-demo-v1";
   const DAY = 86400000;
 
@@ -40,6 +42,7 @@
     view: "beranda",
     filter: { q: "", jenis: "", skala: "" },
     chat: [],
+    chatBusy: false,
     quiz: { step: 0, scores: {} },
     form: "mentoring",
     budgetWarn: false
@@ -125,8 +128,33 @@
   const renderMsg = (m) => {
     if (m.role === "user") return `<div class="msg user">${esc(m.text)}</div>`;
     const html = esc(m.text).replace(/\[S(\d+)\]/g, '<span class="cite">S$1</span>');
-    return `<div class="msg bot">${html}</div>`;
+    return `<div class="msg bot">${html}${m.note ? `<div class="small muted" style="margin-top:8px">${esc(m.note)}</div>` : ""}</div>`;
   };
+
+  // Jawaban dari SPIKE RAG API; sumbernya diubah ke bentuk yang sama dengan simulasi.
+  async function answerFromApi(question) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), RAG_TIMEOUT_MS);
+    try {
+      const res = await fetch(RAG_API_URL + "/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+        signal: ctrl.signal
+      });
+      if (res.status === 429) return { text: "Terlalu banyak pertanyaan dalam waktu singkat. Coba lagi sebentar lagi.", sources: [] };
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const note = { llm: "Dijawab oleh RAG · " + (data.model || "LLM"), retrieval: "RAG tanpa LLM · kutipan langsung dari laporan" }[data.mode] || "";
+      return {
+        text: data.answer,
+        note,
+        sources: (data.sources || []).map((s) => ({ r: { id: s.report_id, nama: s.nama, capaian: s.capaian, jenis: s.jenis }, ch: { bagian: s.bagian } }))
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   // ---------- tampilan mahasiswa ----------
   const views = {};
@@ -180,7 +208,8 @@
     const sources = last && last.sources ? last.sources : [];
     const examples = ["Apa kesalahan umum tim Business Case?", "Tips persiapan pitching Business Plan", "Bagaimana menulis esai yang disukai juri?", "Kendala tim KTI apa saja?"];
     return `<div class="stack">
-      <div><h1>Tanya Pengalaman</h1><p class="muted">Jawaban disusun dari laporan evaluasi tim SPIKE sebelumnya, lengkap dengan sumbernya. Data pribadi peserta tidak ikut diproses.</p></div>
+      <div class="stack" style="gap:8px"><h1>Tanya Pengalaman</h1><p class="muted">Jawaban disusun dari laporan evaluasi tim SPIKE sebelumnya, lengkap dengan sumbernya. Data pribadi peserta tidak ikut diproses.</p>
+        <div>${RAG_API_URL ? tag("Terhubung ke SPIKE RAG API", "s-ok") : tag("Mode simulasi (tanpa server)", "s-warn")}</div></div>
       <div class="chat">
         <section class="card" aria-label="Percakapan">
           <div class="chat-log" id="chat-log">
@@ -190,7 +219,7 @@
           <form class="chat-form" data-form="chat">
             <label for="chat-in" class="small muted" style="position:absolute;left:-9999px">Pertanyaan</label>
             <input id="chat-in" type="text" maxlength="1000" placeholder="Tulis pertanyaanmu…" autocomplete="off">
-            <button class="btn primary" type="submit">Kirim</button>
+            <button class="btn primary" type="submit" ${state.chatBusy ? "disabled" : ""}>${state.chatBusy ? "Mencari…" : "Kirim"}</button>
           </form>
         </section>
         <aside class="card stack" aria-label="Sumber jawaban">
@@ -426,14 +455,26 @@
     }
   });
 
-  function ask(q) {
+  async function ask(q) {
     q = (q || "").trim();
-    if (!q) return;
+    if (!q || state.chatBusy) return;
     state.chat.push({ role: "user", text: q });
-    const a = answer(q);
-    state.chat.push({ role: "bot", text: a.text, sources: a.sources });
-    render();
-    const inp = $("#chat-in"); if (inp) inp.focus();
+    let a;
+    if (RAG_API_URL) {
+      const pending = { role: "bot", text: "Mencari di laporan evaluasi…", sources: [] };
+      state.chat.push(pending); state.chatBusy = true; render();
+      try {
+        a = await answerFromApi(q);
+      } catch (e) {
+        a = answer(q);
+        a.note = "Server RAG tidak terjangkau, memakai mode simulasi.";
+      }
+      state.chat.pop(); state.chatBusy = false;
+    } else {
+      a = answer(q);
+    }
+    state.chat.push({ role: "bot", text: a.text, note: a.note, sources: a.sources });
+    if (state.view === "chatbot") { render(); const inp = $("#chat-in"); if (inp) inp.focus(); }
   }
 
   render();

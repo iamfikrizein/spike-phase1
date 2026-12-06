@@ -1,0 +1,141 @@
+{
+  "_catatan": "Laporan evaluasi DUMMY untuk demo. Salinan dari demo/data.js; perbarui keduanya bila mengubah isi.",
+  "reports": [
+    {
+      "id": "RPT0001",
+      "nama": "Lomba Rencana Bisnis Nasional 2025",
+      "tahun": 2025,
+      "capaian": "Juara 1",
+      "jenis": "Business Plan",
+      "chunks": [
+        {
+          "bagian": "Evaluasi Tim",
+          "teks": "Juri menilai validasi pasar kami kuat karena kami mewawancarai 40 calon pelanggan sebelum menyusun proyeksi keuangan. Kelemahan kami ada di analisis kompetitor yang terlalu umum."
+        },
+        {
+          "bagian": "Saran Pengembangan",
+          "teks": "Mulai dari masalah pelanggan, bukan dari produk. Siapkan proyeksi keuangan tiga skenario (optimis, moderat, pesimis) dan latih pitch 5 menit minimal sepuluh kali."
+        }
+      ]
+    },
+    {
+      "id": "RPT0002",
+      "nama": "Kompetisi Inovasi Bisnis Mahasiswa 2024",
+      "tahun": 2024,
+      "capaian": "Finalis",
+      "jenis": "Business Plan",
+      "chunks": [
+        {
+          "bagian": "Evaluasi Tim",
+          "teks": "Proposal kami lolos ke final, tetapi saat pitching juri mempertanyakan asumsi harga dan biaya akuisisi pelanggan yang tidak didukung data. Pembagian peran saat tanya jawab juga belum rapi."
+        },
+        {
+          "bagian": "Saran Pengembangan",
+          "teks": "Tetapkan satu juru bicara per topik saat sesi tanya jawab. Setiap angka di proposal harus punya sumber atau hasil survei yang bisa ditunjukkan."
+        }
+      ]
+    },
+    {
+      "id": "RPT0003",
+      "nama": "Kompetisi Studi Kasus Konsultan 2025",
+      "tahun": 2025,
+      "capaian": "Juara 2",
+      "jenis": "Business Case",
+      "chunks": [
+        {
+          "bagian": "Evaluasi Tim",
+          "teks": "Kekuatan tim ada di struktur jawaban yang memakai kerangka MECE dan rekomendasi yang disertai rencana implementasi bertahap. Waktu analisis 24 jam membuat kami kurang tidur dan slide terakhir kurang rapi."
+        },
+        {
+          "bagian": "Saran Pengembangan",
+          "teks": "Kesalahan umum tim business case adalah langsung memberi solusi tanpa mendefinisikan akar masalah. Bagi waktu: 30% riset, 40% analisis, 30% slide dan latihan presentasi."
+        }
+      ]
+    },
+    {
+      "id": "RPT0004",
+      "nama": "Kompetisi Kasus Fintech Nasional 2024",
+      "tahun": 2024,
+      "capaian": "Finalis",
+      "jenis": "Business Case",
+      "chunks": [
+        {
+          "bagian": "Evaluasi Tim",
+          "teks": "Rekomendasi kami dianggap terlalu banyak (tujuh inisiatif) sehingga tidak fokus. Juri menyarankan prioritas berdasarkan dampak dan kemudahan implementasi."
+        },
+        {
+          "bagian": "Saran Pengembangan",
+          "teks": "Pilih maksimal tiga rekomendasi utama dan tunjukkan matriks dampak-usaha. Sertakan risiko dan mitigasi untuk setiap rekomendasi."
+        }
+      ]
+    },
+    {
+      "id": "RPT0005",
+      "nama": "Lomba Esai Kebangsaan 2025",
+      "tahun": 2025,
+      "capaian": "Juara 3",
+      "jenis": "Essay",
+      "chunks": [
+        {
+          "bagian": "Evaluasi Tim",
+          "teks": "Esai kami unggul di gagasan orisinal tentang koperasi digital desa, tetapi juri mencatat argumen kurang didukung data primer dan kutipan akademik."
+        },
+        {
+          "bagian": "Saran Pengembangan",
+          "teks": "Gunakan struktur masalah, gagasan, dan langkah implementasi. Dukung klaim dengan minimal lima referensi jurnal dan patuhi batas kata secara ketat."
+        }
+      ]
+    },
+    {
+      "id": "RPT0006",
+      "nama": "Pekan Karya Tulis Ilmiah Terapan 2024",
+      "tahun": 2024,
+      "capaian": "Juara Harapan",
+      "jenis": "Karya Tulis Ilmiah",
+      "chunks": [
+        {
+          "bagian": "Evaluasi Tim",
+          "teks": "Metodologi penelitian dinilai jelas, tetapi jumlah sampel kecil sehingga kesimpulan terlalu luas. Presentasi poster kami juga terlalu padat teks."
+        },
+        {
+          "bagian": "Saran Pengembangan",
+          "teks": "Konsultasikan metode statistik dengan dosen pembimbing sejak awal. Batasi kesimpulan sesuai data, dan buat poster dengan satu grafik utama."
+        }
+      ]
+    },
+    {
+      "id": "RPT0007",
+      "nama": "Simposium Riset Energi Terbarukan 2025",
+      "tahun": 2025,
+      "capaian": "Most Aspiring",
+      "jenis": "Karya Tulis Ilmiah",
+      "chunks": [
+        {
+          "bagian": "Evaluasi Tim",
+          "teks": "Topik dinilai relevan dan aplikatif. Kendala terbesar adalah pembagian tugas penulisan yang tidak merata sehingga gaya bahasa antarbab berbeda."
+        },
+        {
+          "bagian": "Saran Pengembangan",
+          "teks": "Tunjuk satu editor akhir untuk menyamakan gaya bahasa. Buat jadwal internal dengan tenggat per bab minimal dua minggu sebelum deadline."
+        }
+      ]
+    },
+    {
+      "id": "RPT0008",
+      "nama": "Lomba Esai Kebijakan Publik 2024",
+      "tahun": 2024,
+      "capaian": "Finalis",
+      "jenis": "Essay",
+      "chunks": [
+        {
+          "bagian": "Evaluasi Tim",
+          "teks": "Gagasan kebijakan kami realistis, tetapi pembukaan esai terlalu panjang dan juri baru menemukan inti gagasan di halaman kedua."
+        },
+        {
+          "bagian": "Saran Pengembangan",
+          "teks": "Tulis inti gagasan di paragraf pertama. Minta feedback dari mentor minimal dua kali sebelum mengirim, dan baca ulang pedoman penilaian juri."
+        }
+      ]
+    }
+  ]
+}

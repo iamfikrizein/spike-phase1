@@ -8,6 +8,7 @@ Flowchart alur layanan dan Gantt chart inisiasi **SPIKE** (Student Performance I
 | `flowchart.html` | Flowchart alur layanan SPIKE |
 | `gantt.html` | Gantt chart inisiasi 12 minggu |
 | `demo/` | Demo web statis untuk pameran (tampilan Mahasiswa dan Staff) |
+| `rag/` | Backend RAG untuk chatbot (FastAPI + ChromaDB + Groq), di-deploy ke Hugging Face Spaces |
 
 Semua file berupa HTML + CSS biasa, tanpa build step. Buka langsung di browser untuk melihat hasilnya.
 
@@ -21,7 +22,7 @@ Demo statis tanpa server, semua datanya dummy. Tombol **Lihat sebagai: Mahasiswa
 Catatan:
 
 - Data ada di `demo/data.js`. Strukturnya mengikuti repo [SPIKE-Competition-Searching](https://github.com/fajrialfarizy/SPIKE-Competition-Searching) dan [SPIKE-RAG](https://github.com/fajrialfarizy/SPIKE-RAG), jadi nanti bisa diganti data asli.
-- Chatbot di sini adalah **simulasi**: pencarian kata kunci di potongan laporan dummy, lalu jawaban disusun dengan sitasi. RAG asli (ChromaDB + LLM) butuh backend.
+- Chatbot memakai **RAG asli** dari folder `rag/` bila `ragApiUrl` di `demo/config.js` diisi. Jika kosong atau server tidak terjangkau, chatbot otomatis kembali ke mode simulasi. Cara deploy: [`rag/README.md`](rag/README.md).
 - Kiriman formulir dan hasil kurasi tersimpan di browser yang dipakai (localStorage). Pakai tombol **Reset data demo** di Dashboard Staff sebelum pengunjung berikutnya.
 
 ## Cara berkontribusi

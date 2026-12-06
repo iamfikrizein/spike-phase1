@@ -1,0 +1,97 @@
+"""Tes mesin RAG tanpa model asli: embedding diganti bag-of-words, LLM diganti fungsi palsu."""
+
+import math
+import re
+
+import pytest
+
+from app import config, rag
+
+
+def fake_embed(texts):
+    vecs = []
+    for t in texts:
+        v = [0.0] * 256
+        for w in re.findall(r"[a-z]+", t.lower()):
+            v[hash(w) % 256] += 1.0
+        n = math.sqrt(sum(x * x for x in v)) or 1.0
+        vecs.append([x / n for x in v])
+    return vecs
+
+
+@pytest.fixture
+def engine(monkeypatch):
+    monkeypatch.setattr(config, "SIMILARITY_THRESHOLD", 0.0)
+    return rag.RagEngine(embed=fake_embed, llm=None)
+
+
+def test_redact_pii():
+    out = rag.redact_pii("NIM 1352000123, HP 081234567890, email a.b@kampus.ac.id")
+    assert "1352000123" not in out and "081234567890" not in out and "kampus" not in out
+    assert out.count(config.PII_REDACTION_REPLACEMENT) == 3
+
+
+def test_detect_type():
+    assert rag.detect_type("kesalahan umum tim business case") == "Business Case"
+    assert rag.detect_type("tips menulis esai") == "Essay"
+    assert rag.detect_type("cara jadi juara") is None
+
+
+def test_pii_question_is_refused(engine):
+    res = engine.answer("NIM saya 1352000123, lomba apa yang cocok?")
+    assert res["mode"] == "guardrail" and res["sources"] == []
+
+
+def test_retrieval_filters_by_type(engine):
+    res = engine.answer("Apa kesalahan umum tim business case?")
+    assert res["mode"] == "retrieval"
+    assert res["sources"] and all(s["jenis"] == "Business Case" for s in res["sources"])
+    assert "[S1]" in res["answer"]
+
+
+def test_max_chunks_per_report(engine):
+    res = engine.answer("saran evaluasi tim business plan pitch proyeksi")
+    ids = [s["report_id"] for s in res["sources"]]
+    assert all(ids.count(i) <= config.RETRIEVAL_MAX_CHUNKS_PER_REPORT for i in ids)
+
+
+def test_llm_answer_and_bad_citations_removed(monkeypatch):
+    monkeypatch.setattr(config, "SIMILARITY_THRESHOLD", 0.0)
+    seen = {}
+
+    def fake_llm(system, user):
+        seen["user"] = user
+        return "• Definisikan akar masalah dulu [S1][S9]"
+
+    engine = rag.RagEngine(embed=fake_embed, llm=fake_llm)
+    res = engine.answer("kesalahan tim business case")
+    assert res["mode"] == "llm"
+    assert "[S1]" in res["answer"] and "[S9]" not in res["answer"]
+    assert seen["user"].startswith("<konteks>") and "Pertanyaan:" in seen["user"]
+
+
+def test_llm_failure_falls_back(monkeypatch):
+    monkeypatch.setattr(config, "SIMILARITY_THRESHOLD", 0.0)
+
+    def broken_llm(system, user):
+        raise RuntimeError("timeout")
+
+    engine = rag.RagEngine(embed=fake_embed, llm=broken_llm)
+    assert engine.answer("tips esai")["mode"] == "retrieval"
+
+
+def test_off_topic_question_is_rejected(engine):
+    assert engine.answer("Resep nasi goreng enak")["mode"] == "no_match"
+
+
+def test_llm_without_citation_means_no_match(monkeypatch):
+    monkeypatch.setattr(config, "SIMILARITY_THRESHOLD", 0.0)
+    engine = rag.RagEngine(embed=fake_embed, llm=lambda s, u: "Belum ada laporan evaluasi yang relevan.")
+    res = engine.answer("strategi lomba untuk tim baru")
+    assert res["mode"] == "no_match" and res["sources"] == []
+
+
+def test_no_match_above_threshold(monkeypatch):
+    monkeypatch.setattr(config, "SIMILARITY_THRESHOLD", 1.01)
+    engine = rag.RagEngine(embed=fake_embed, llm=None)
+    assert engine.answer("tips esai")["mode"] == "no_match"
