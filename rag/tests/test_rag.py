@@ -183,3 +183,17 @@ def test_api_chat_and_cors(monkeypatch):
     assert res.status_code == 200 and res.json()["mode"] == "retrieval"
     assert res.headers["access-control-allow-origin"] == "https://iamfikrizein.github.io"
     assert client.post("/chat", json={"question": ""}).status_code == 422
+
+
+def test_vercel_entrypoint_restores_original_path(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from api.index import app as vercel_app
+    from app import main
+
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(main, "_engine", None)
+    client = TestClient(vercel_app)
+    assert client.get("/api/index?__path=health").json()["status"] == "ok"
+    assert client.get("/api/index?__path=").status_code == 200
+    assert client.post("/api/index?__path=chat", json={"question": "tips esai"}).status_code == 503
