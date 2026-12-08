@@ -57,4 +57,4 @@ Tes (tanpa internet dan tanpa key): `.venv/bin/python -m pytest`
 
 Laporan ada di `corpus/reports.json` (saat ini **dummy**, salinan dari `demo/data.js`). Untuk laporan asli, isi hanya bagian yang boleh diproses (ringkasan, evaluasi tim, saran pengembangan). NIM, nomor HP, dan email tetap disamarkan otomatis sebelum diindeks.
 
-Ambang kemiripan (`SIMILARITY_THRESHOLD`, bawaan 0.5) belum dikalibrasi dengan key asli. Kalau chatbot terlalu sering menjawab "belum ada laporan yang relevan", turunkan nilainya lewat Environment Variables di Vercel.
+Ambang kemiripan (`SIMILARITY_THRESHOLD`, bawaan 0.5) sudah dicoba dengan key asli: pertanyaan relevan mendapat skor 0.60–0.82, tetapi pertanyaan di luar topik bisa mencapai 0.6. Karena itu penyaring utamanya adalah daftar istilah lomba dan penilaian Gemini (balasan `TIDAK_RELEVAN`), bukan ambang. Jangan menaikkan ambang di atas 0.55 karena pertanyaan relevan akan ikut tertolak.

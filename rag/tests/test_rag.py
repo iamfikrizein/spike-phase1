@@ -197,3 +197,11 @@ def test_vercel_entrypoint_restores_original_path(monkeypatch):
     assert client.get("/api/index?__path=health").json()["status"] == "ok"
     assert client.get("/api/index?__path=").status_code == 200
     assert client.post("/api/index?__path=chat", json={"question": "tips esai"}).status_code == 503
+
+
+@pytest.mark.parametrize("reply", ["TIDAK_RELEVAN", "Belum ada laporan evaluasi yang relevan untuk itu [S1][S2]."])
+def test_llm_not_relevant_with_citations_means_no_match(monkeypatch, reply):
+    monkeypatch.setattr(config, "SIMILARITY_THRESHOLD", 0.0)
+    engine = rag.RagEngine(embed=fake_embed, llm=lambda s, u: reply)
+    res = engine.answer("tips belajar memasak kue")
+    assert res["mode"] == "no_match" and res["sources"] == [] and res["answer"] == rag.NO_MATCH
