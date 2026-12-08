@@ -188,7 +188,7 @@ def test_api_chat_and_cors(monkeypatch):
 def test_vercel_entrypoint_restores_original_path(monkeypatch):
     from fastapi.testclient import TestClient
 
-    from api.index import app as vercel_app
+    from api.index import app as vercel_app  # FastAPI dengan middleware path
     from app import main
 
     monkeypatch.setattr(config, "GEMINI_API_KEY", "")

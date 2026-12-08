@@ -5,6 +5,7 @@ import threading
 import time
 from collections import defaultdict, deque
 from typing import Deque, Dict, Optional
+from urllib.parse import parse_qsl, urlencode
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,6 +21,27 @@ _engine: Optional[RagEngine] = None
 _engine_lock = threading.Lock()
 _hits: Dict[str, Deque[float]] = defaultdict(deque)
 
+PATH_PARAM = "__path"
+
+
+class RestoreOriginalPath:
+    """vercel.json mengarahkan semua path ke /api/index?__path=<path asli>.
+    Middleware ini mengembalikan path asli sebelum routing FastAPI."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            params = parse_qsl(scope.get("query_string", b"").decode("latin-1"), keep_blank_values=True)
+            original = [v for k, v in params if k == PATH_PARAM]
+            if original:
+                path = "/" + original[0].lstrip("/")
+                rest = urlencode([(k, v) for k, v in params if k != PATH_PARAM])
+                scope = dict(scope, path=path, raw_path=path.encode(), query_string=rest.encode())
+        await self.inner(scope, receive, send)
+
+
 app = FastAPI(title="SPIKE RAG API")
 app.add_middleware(
     CORSMiddleware,
@@ -27,6 +49,7 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+app.add_middleware(RestoreOriginalPath)  # ditambahkan terakhir = dijalankan paling awal
 
 
 def get_engine() -> RagEngine:
@@ -84,19 +107,3 @@ def chat(body: ChatRequest, request: Request):
         log.warning("Embedding gagal (%s)", type(e).__name__)
         raise HTTPException(status_code=503, detail="Layanan embedding sedang tidak tersedia.")
 
-
-BUILD = "routing-2"
-
-
-@app.exception_handler(404)
-async def not_found(request: Request, exc):
-    # Info diagnostik routing (tanpa data rahasia) untuk memeriksa rewrite Vercel.
-    from fastapi.responses import JSONResponse
-
-    return JSONResponse(status_code=404, content={
-        "detail": "Not Found",
-        "path": request.scope.get("path"),
-        "root_path": request.scope.get("root_path"),
-        "query": request.scope.get("query_string", b"").decode("latin-1")[:200],
-        "build": BUILD,
-    })
