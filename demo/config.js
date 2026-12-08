@@ -1,6 +1,6 @@
-// Alamat SPIKE RAG API (folder rag/, di-hosting di Hugging Face Space).
+// Alamat SPIKE RAG API (folder rag/, di-hosting di Vercel).
 // Kosongkan untuk memakai chatbot simulasi tanpa server.
-// Contoh: "https://namaanda-spike-rag.hf.space"
+// Contoh: "https://spike-rag.vercel.app"
 window.SPIKE_CONFIG = {
   ragApiUrl: ""
 };

@@ -1,7 +1,12 @@
-"""Mesin RAG SPIKE: indeks ChromaDB dari laporan evaluasi, retrieval e5, jawaban Gemini bersitasi."""
+"""Mesin RAG SPIKE: embedding Gemini atas laporan evaluasi, pencarian kosinus di memori, jawaban bersitasi.
+
+Korpusnya kecil (puluhan potongan), jadi vektor disimpan di memori tanpa vector database. Ini membuat
+paketnya cukup ringan untuk fungsi serverless Vercel. Untuk ratusan laporan, ganti ke vector database.
+"""
 
 import json
 import logging
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -116,30 +121,39 @@ NO_MATCH = ("Belum ada laporan evaluasi yang relevan dengan pertanyaan ini. Coba
 PII_REFUSAL = ("Pertanyaan berisi data pribadi (NIM, email, atau nomor HP). Demi privasi, data itu tidak "
                "diproses. Coba tanyakan tanpa data pribadi.")
 
+# embed(teks, jenis) dengan jenis "document" atau "query"
+Embedder = Callable[[List[str], str], List[List[float]]]
+
+
+class NotConfigured(RuntimeError):
+    """GEMINI_API_KEY belum diatur, jadi embedding tidak bisa dibuat."""
+
+
+def normalize(v: List[float]) -> List[float]:
+    n = math.sqrt(sum(x * x for x in v)) or 1.0
+    return [x / n for x in v]
+
+
+def gemini_client():
+    from google import genai
+    from google.genai import types
+
+    return genai.Client(
+        api_key=config.GEMINI_API_KEY,
+        http_options=types.HttpOptions(timeout=int(config.LLM_TIMEOUT_SECONDS * 1000)),
+    )
+
 
 class RagEngine:
     def __init__(self, corpus_path: Path = config.CORPUS_PATH,
-                 embed: Optional[Callable[[List[str]], List[List[float]]]] = None,
+                 embed: Optional[Embedder] = None,
                  llm: Optional[Callable[[str, str], str]] = None):
-        import chromadb
-
-        self._embed = embed or self._load_e5()
+        self._embed = embed or self._load_gemini_embedder()
         self._llm = llm if llm is not None else self._load_gemini()
         self.model_used = config.LLM_MODEL_NAME
-        chunks = load_chunks(corpus_path)
-        client = chromadb.EphemeralClient()
-        try:
-            client.delete_collection(config.CHROMA_COLLECTION_NAME)
-        except Exception:
-            pass
-        self.collection = client.create_collection(config.CHROMA_COLLECTION_NAME)
-        self.collection.add(
-            ids=[c["id"] for c in chunks],
-            documents=[c["text"] for c in chunks],
-            metadatas=[c["metadata"] for c in chunks],
-            embeddings=self._embed([config.EMBEDDING_PASSAGE_PREFIX + c["text"] for c in chunks]),
-        )
-        self.chunk_count = len(chunks)
+        self.chunks = load_chunks(corpus_path)
+        self.vectors = [normalize(v) for v in self._embed([c["text"] for c in self.chunks], "document")]
+        self.chunk_count = len(self.chunks)
         log.info("Indexed %d chunks", self.chunk_count)
 
     @property
@@ -147,23 +161,35 @@ class RagEngine:
         return self._llm is not None
 
     @staticmethod
-    def _load_e5():
-        from sentence_transformers import SentenceTransformer
+    def _load_gemini_embedder() -> Embedder:
+        if not config.GEMINI_API_KEY:
+            raise NotConfigured("GEMINI_API_KEY belum diatur")
+        from google.genai import types
 
-        model = SentenceTransformer(config.EMBEDDING_MODEL_NAME)
-        return lambda texts: model.encode(texts, normalize_embeddings=True).tolist()
+        client = gemini_client()
+        task = {"document": "RETRIEVAL_DOCUMENT", "query": "RETRIEVAL_QUERY"}
+
+        def embed(texts: List[str], kind: str) -> List[List[float]]:
+            vectors: List[List[float]] = []
+            for i in range(0, len(texts), config.EMBEDDING_BATCH_SIZE):
+                resp = client.models.embed_content(
+                    model=config.EMBEDDING_MODEL_NAME,
+                    contents=texts[i:i + config.EMBEDDING_BATCH_SIZE],
+                    config=types.EmbedContentConfig(task_type=task[kind],
+                                                    output_dimensionality=config.EMBEDDING_DIMENSION),
+                )
+                vectors.extend(e.values for e in resp.embeddings)
+            return vectors
+
+        return embed
 
     def _load_gemini(self):
         if not config.GEMINI_API_KEY:
             log.warning("GEMINI_API_KEY kosong: API berjalan dalam mode retrieval saja")
             return None
-        from google import genai
         from google.genai import types
 
-        client = genai.Client(
-            api_key=config.GEMINI_API_KEY,
-            http_options=types.HttpOptions(timeout=int(config.LLM_TIMEOUT_SECONDS * 1000)),
-        )
+        client = gemini_client()
         models = [m for m in (config.LLM_MODEL_NAME, config.LLM_FALLBACK_MODEL_NAME) if m]
 
         def call(system: str, user: str) -> str:
@@ -190,20 +216,19 @@ class RagEngine:
 
     def retrieve(self, question: str) -> List[Hit]:
         jenis = detect_type(question)
-        query = self._embed([config.EMBEDDING_QUERY_PREFIX + question])
-        res = self.collection.query(
-            query_embeddings=query,
-            n_results=min(config.RETRIEVAL_CANDIDATES, self.chunk_count),
-            where={"jenis": jenis} if jenis else None,
-            include=["documents", "metadatas", "distances"],
-        )
+        query = normalize(self._embed([question], "query")[0])
+        scored = [
+            (sum(a * b for a, b in zip(query, vec)), chunk)
+            for chunk, vec in zip(self.chunks, self.vectors)
+            if not jenis or chunk["metadata"]["jenis"] == jenis
+        ]
+        scored.sort(key=lambda s: s[0], reverse=True)
         hits: List[Hit] = []
         per_report: Dict[str, int] = {}
-        for doc, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):
-            # Embedding ternormalisasi + jarak L2 kuadrat bawaan Chroma: kosinus = 1 - d/2
-            sim = 1.0 - dist / 2.0
+        for sim, chunk in scored[: config.RETRIEVAL_CANDIDATES]:
             if sim < config.SIMILARITY_THRESHOLD:
                 continue
+            meta, doc = chunk["metadata"], chunk["text"]
             rid = meta["report_id"]
             if per_report.get(rid, 0) >= config.RETRIEVAL_MAX_CHUNKS_PER_REPORT:
                 continue

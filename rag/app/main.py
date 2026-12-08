@@ -1,37 +1,42 @@
-"""SPIKE RAG API (FastAPI). Dipanggil dari demo/ di GitHub Pages."""
+"""SPIKE RAG API (FastAPI). Dipanggil dari demo/ di GitHub Pages, di-hosting di Vercel."""
 
 import logging
+import threading
 import time
 from collections import defaultdict, deque
-from contextlib import asynccontextmanager
-from typing import Deque, Dict
+from typing import Deque, Dict, Optional
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app import config
-from app.rag import RagEngine
+from app.rag import NotConfigured, RagEngine
 
 logging.basicConfig(level=logging.INFO)
+log = logging.getLogger("spike.api")
 
-state: Dict[str, RagEngine] = {}
+_engine: Optional[RagEngine] = None
+_engine_lock = threading.Lock()
 _hits: Dict[str, Deque[float]] = defaultdict(deque)
 
-
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    state["engine"] = RagEngine()
-    yield
-
-
-app = FastAPI(title="SPIKE RAG API", lifespan=lifespan)
+app = FastAPI(title="SPIKE RAG API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=config.ALLOWED_ORIGINS,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+
+def get_engine() -> RagEngine:
+    """Bangun indeks saat permintaan pertama. Di serverless, startup event tidak selalu dijalankan."""
+    global _engine
+    if _engine is None:
+        with _engine_lock:
+            if _engine is None:
+                _engine = RagEngine()
+    return _engine
 
 
 class ChatRequest(BaseModel):
@@ -57,12 +62,11 @@ def _rate_limited(ip: str) -> bool:
 @app.get("/")
 @app.get("/health")
 def health():
-    engine = state.get("engine")
     return {
-        "status": "ok" if engine else "starting",
-        "chunks": engine.chunk_count if engine else 0,
-        "llm": bool(engine and engine.llm_enabled),
-        "model": engine.model_used if engine else config.LLM_MODEL_NAME,
+        "status": "ok",
+        "configured": bool(config.GEMINI_API_KEY),
+        "indexed_chunks": _engine.chunk_count if _engine else 0,
+        "model": _engine.model_used if _engine else config.LLM_MODEL_NAME,
         "embedding": config.EMBEDDING_MODEL_NAME,
     }
 
@@ -71,7 +75,11 @@ def health():
 def chat(body: ChatRequest, request: Request):
     if _rate_limited(_client_ip(request)):
         raise HTTPException(status_code=429, detail="Terlalu banyak pertanyaan. Coba lagi sebentar lagi.")
-    engine = state.get("engine")
-    if engine is None:
-        raise HTTPException(status_code=503, detail="Server sedang memuat model.")
-    return engine.answer(body.question)
+    try:
+        engine = get_engine()
+        return engine.answer(body.question)
+    except NotConfigured:
+        raise HTTPException(status_code=503, detail="Server RAG belum dikonfigurasi (GEMINI_API_KEY kosong).")
+    except Exception as e:  # embedding gagal: kuota habis, key salah, jaringan
+        log.warning("Embedding gagal (%s)", type(e).__name__)
+        raise HTTPException(status_code=503, detail="Layanan embedding sedang tidak tersedia.")

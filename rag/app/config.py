@@ -7,10 +7,10 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 CORPUS_PATH = Path(os.getenv("CORPUS_PATH", BASE_DIR / "corpus" / "reports.json"))
 
-# Embedding (sama dengan rancangan SPIKE-RAG)
-EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
-EMBEDDING_PASSAGE_PREFIX = "passage: "
-EMBEDDING_QUERY_PREFIX = "query: "
+# Embedding Gemini (lewat API, tanpa model lokal, supaya muat di fungsi serverless Vercel)
+EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL", "gemini-embedding-001")
+EMBEDDING_DIMENSION = 768
+EMBEDDING_BATCH_SIZE = 100
 
 # LLM (Gemini). Tanpa GEMINI_API_KEY, API tetap jalan dalam mode retrieval saja.
 # Model sama dengan SPIKE-Competition-Searching: utama 3.5 Flash-Lite, cadangan 2.5 Flash-Lite.
@@ -22,14 +22,13 @@ LLM_MAX_OUTPUT_TOKENS = 1024
 LLM_TIMEOUT_SECONDS = 30.0
 
 # Retrieval
-CHROMA_COLLECTION_NAME = "spike_evaluations"
 RETRIEVAL_CANDIDATES = 12
 RETRIEVAL_MAX_SOURCES = 4
 RETRIEVAL_MAX_CHUNKS_PER_REPORT = 2
-# Ambang kemiripan kosinus. Skor e5 untuk pertanyaan relevan (~0.75–0.91) dan tidak relevan
-# (~0.75–0.85) saling tumpang tindih, jadi ambang ini hanya penyaring kasar. Penyaring utamanya
-# adalah DOMAIN_TERMS di bawah dan LLM yang wajib mengutip sumber.
-SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.74"))
+# Ambang kemiripan kosinus, hanya penyaring kasar: skor pertanyaan relevan dan tidak relevan bisa
+# tumpang tindih. Penyaring utamanya adalah DOMAIN_TERMS di bawah dan LLM yang wajib mengutip sumber.
+# Nilai awal belum dikalibrasi dengan key asli; sesuaikan lewat env bila jawaban terlalu sering kosong.
+SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", "0.5"))
 
 # Pertanyaan harus menyinggung topik lomba/persiapan agar diproses (kecuali cabang lomba disebut).
 # Dicocokkan di awal kata, supaya "ide" tidak cocok dengan "presiden".

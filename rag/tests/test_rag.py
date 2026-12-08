@@ -8,7 +8,7 @@ import pytest
 from app import config, rag
 
 
-def fake_embed(texts):
+def fake_embed(texts, kind="document"):
     vecs = []
     for t in texts:
         v = [0.0] * 256
@@ -130,3 +130,56 @@ def test_no_match_above_threshold(monkeypatch):
     monkeypatch.setattr(config, "SIMILARITY_THRESHOLD", 1.01)
     engine = rag.RagEngine(embed=fake_embed, llm=None)
     assert engine.answer("tips esai")["mode"] == "no_match"
+
+
+def test_gemini_embedder_batches_and_task_types(monkeypatch):
+    from google import genai
+
+    calls = []
+
+    class FakeModels:
+        def embed_content(self, model, contents, config):
+            calls.append((model, len(contents), config.task_type, config.output_dimensionality))
+            return type("R", (), {"embeddings": [type("E", (), {"values": [1.0, 0.0]})() for _ in contents]})()
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            self.models = FakeModels()
+
+    monkeypatch.setattr(genai, "Client", FakeClient)
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "kunci-palsu")
+    monkeypatch.setattr(config, "EMBEDDING_BATCH_SIZE", 10)
+    embed = rag.RagEngine._load_gemini_embedder()
+    assert len(embed(["a"] * 16, "document")) == 16
+    embed(["tanya"], "query")
+    assert [c[1] for c in calls] == [10, 6, 1]
+    assert calls[0][2] == "RETRIEVAL_DOCUMENT" and calls[-1][2] == "RETRIEVAL_QUERY"
+    assert calls[0][0] == config.EMBEDDING_MODEL_NAME and calls[0][3] == config.EMBEDDING_DIMENSION
+
+
+def test_api_returns_503_without_key(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app import main
+
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(main, "_engine", None)
+    client = TestClient(main.app)
+    assert client.get("/health").json()["configured"] is False
+    res = client.post("/chat", json={"question": "tips esai"})
+    assert res.status_code == 503
+
+
+def test_api_chat_and_cors(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app import main
+
+    monkeypatch.setattr(config, "SIMILARITY_THRESHOLD", 0.0)
+    monkeypatch.setattr(main, "_engine", rag.RagEngine(embed=fake_embed, llm=None))
+    client = TestClient(main.app)
+    res = client.post("/chat", json={"question": "kesalahan tim business case"},
+                      headers={"Origin": "https://iamfikrizein.github.io"})
+    assert res.status_code == 200 and res.json()["mode"] == "retrieval"
+    assert res.headers["access-control-allow-origin"] == "https://iamfikrizein.github.io"
+    assert client.post("/chat", json={"question": ""}).status_code == 422

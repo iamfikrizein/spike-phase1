@@ -366,7 +366,7 @@
   views.dokumen = () => `<div class="stack">
       <div class="row between"><div><h1>Dokumen RAG</h1><p class="muted">Laporan evaluasi PDF yang menjadi pengetahuan chatbot Tanya Pengalaman.</p></div>
         <label class="btn primary" for="upload">Unggah PDF evaluasi</label><input id="upload" type="file" accept="application/pdf" data-action="upload" style="position:absolute;left:-9999px"></div>
-      <div class="alert info">Saat diproses: teks diekstrak per bagian (ringkasan, evaluasi tim, saran), data pribadi disamarkan, lalu dipotong dan diubah jadi embedding ke ChromaDB.</div>
+      <div class="alert info">Saat diproses: teks diekstrak per bagian (ringkasan, evaluasi tim, saran), data pribadi disamarkan, lalu dipotong dan diubah jadi embedding Gemini untuk pencarian.</div>
       <div class="table-wrap"><table><thead><tr><th>Report ID</th><th>File</th><th>Status RAG</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody>
       ${db.documents.map((d, i) => `<tr><td class="small">${esc(d.id)}</td><td>${esc(d.file)}</td><td>${tag(d.status, statusClass(d.status))}</td><td class="small muted">${esc(d.catatan || "")}</td><td>${d.status !== "Selesai" ? `<button class="btn sm" data-action="process" data-i="${i}">${d.status === "Belum diproses" ? "Proses" : "Proses ulang"}</button>` : ""}</td></tr>`).join("")}
       </tbody></table></div>
@@ -412,7 +412,7 @@
       d.status = "Belum diproses"; d.catatan = "Sedang diproses…"; render();
       setTimeout(() => {
         if (/scan/i.test(d.file)) { d.status = "Proses gagal"; d.catatan = "PDF hasil scan, perlu OCR sebelum bisa diindeks"; }
-        else { d.status = "Selesai"; d.catatan = "Terindeks ke ChromaDB"; }
+        else { d.status = "Selesai"; d.catatan = "Terindeks (embedding Gemini)"; }
         saveDb(); if (state.view === "dokumen") render();
       }, 1200);
     }
