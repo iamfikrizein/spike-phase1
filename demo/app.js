@@ -149,7 +149,7 @@
       return {
         text: data.answer,
         note,
-        sources: (data.sources || []).map((s) => ({ r: { id: s.report_id, nama: s.nama, capaian: s.capaian, jenis: s.jenis }, ch: { bagian: s.bagian } }))
+        sources: (data.sources || []).map((s) => ({ label: s.label, r: { id: s.report_id, nama: s.nama, capaian: s.capaian, jenis: s.jenis }, ch: { bagian: s.bagian } }))
       };
     } finally {
       clearTimeout(timer);
@@ -224,7 +224,7 @@
         </section>
         <aside class="card stack" aria-label="Sumber jawaban">
           <h3>Sumber jawaban</h3>
-          ${sources.length ? sources.map((h, i) => `<div class="source"><b><span class="cite">S${i + 1}</span> ${esc(h.r.id)} · ${esc(h.ch.bagian)}</b><span>${esc(h.r.nama)}</span><span class="muted">${esc(h.r.capaian)} · ${esc(h.r.jenis)}</span></div>`).join("") : `<p class="small muted">Sumber dari laporan evaluasi akan muncul di sini setelah kamu bertanya.</p>`}
+          ${sources.length ? sources.map((h, i) => `<div class="source"><b><span class="cite">${esc(h.label || "S" + (i + 1))}</span> ${esc(h.r.id)} · ${esc(h.ch.bagian)}</b><span>${esc(h.r.nama)}</span><span class="muted">${esc(h.r.capaian)} · ${esc(h.r.jenis)}</span></div>`).join("") : `<p class="small muted">Sumber dari laporan evaluasi akan muncul di sini setelah kamu bertanya.</p>`}
         </aside>
       </div>
     </div>`;
