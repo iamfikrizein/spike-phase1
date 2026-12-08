@@ -12,12 +12,13 @@ EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL", "intfloat/multilingual-e5-sm
 EMBEDDING_PASSAGE_PREFIX = "passage: "
 EMBEDDING_QUERY_PREFIX = "query: "
 
-# LLM (Groq). Tanpa GROQ_API_KEY, API tetap jalan dalam mode retrieval saja.
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-LLM_MODEL_NAME = os.getenv("LLM_MODEL", "openai/gpt-oss-20b")
+# LLM (Gemini). Tanpa GEMINI_API_KEY, API tetap jalan dalam mode retrieval saja.
+# Model sama dengan SPIKE-Competition-Searching: utama 3.5 Flash-Lite, cadangan 2.5 Flash-Lite.
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+LLM_MODEL_NAME = os.getenv("LLM_MODEL", "gemini-3.5-flash-lite")
+LLM_FALLBACK_MODEL_NAME = os.getenv("LLM_FALLBACK_MODEL", "gemini-2.5-flash-lite")
 LLM_TEMPERATURE = 0.2
 LLM_MAX_OUTPUT_TOKENS = 1024
-LLM_MAX_RETRIES = 2
 LLM_TIMEOUT_SECONDS = 30.0
 
 # Retrieval

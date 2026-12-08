@@ -62,7 +62,7 @@ def health():
         "status": "ok" if engine else "starting",
         "chunks": engine.chunk_count if engine else 0,
         "llm": bool(engine and engine.llm_enabled),
-        "model": config.LLM_MODEL_NAME,
+        "model": engine.model_used if engine else config.LLM_MODEL_NAME,
         "embedding": config.EMBEDDING_MODEL_NAME,
     }
 

@@ -8,7 +8,7 @@ Flowchart alur layanan dan Gantt chart inisiasi **SPIKE** (Student Performance I
 | `flowchart.html` | Flowchart alur layanan SPIKE |
 | `gantt.html` | Gantt chart inisiasi 12 minggu |
 | `demo/` | Demo web statis untuk pameran (tampilan Mahasiswa dan Staff) |
-| `rag/` | Backend RAG untuk chatbot (FastAPI + ChromaDB + Groq), di-deploy ke Hugging Face Spaces |
+| `rag/` | Backend RAG untuk chatbot (FastAPI + ChromaDB + Gemini), di-deploy ke Hugging Face Spaces |
 
 Semua file berupa HTML + CSS biasa, tanpa build step. Buka langsung di browser untuk melihat hasilnya.
 

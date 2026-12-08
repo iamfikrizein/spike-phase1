@@ -1,4 +1,4 @@
-"""Mesin RAG SPIKE: indeks ChromaDB dari laporan evaluasi, retrieval e5, jawaban Groq bersitasi."""
+"""Mesin RAG SPIKE: indeks ChromaDB dari laporan evaluasi, retrieval e5, jawaban Gemini bersitasi."""
 
 import json
 import logging
@@ -124,7 +124,8 @@ class RagEngine:
         import chromadb
 
         self._embed = embed or self._load_e5()
-        self._llm = llm if llm is not None else self._load_groq()
+        self._llm = llm if llm is not None else self._load_gemini()
+        self.model_used = config.LLM_MODEL_NAME
         chunks = load_chunks(corpus_path)
         client = chromadb.EphemeralClient()
         try:
@@ -152,24 +153,38 @@ class RagEngine:
         model = SentenceTransformer(config.EMBEDDING_MODEL_NAME)
         return lambda texts: model.encode(texts, normalize_embeddings=True).tolist()
 
-    @staticmethod
-    def _load_groq():
-        if not config.GROQ_API_KEY:
-            log.warning("GROQ_API_KEY kosong: API berjalan dalam mode retrieval saja")
+    def _load_gemini(self):
+        if not config.GEMINI_API_KEY:
+            log.warning("GEMINI_API_KEY kosong: API berjalan dalam mode retrieval saja")
             return None
-        from groq import Groq
+        from google import genai
+        from google.genai import types
 
-        client = Groq(api_key=config.GROQ_API_KEY, timeout=config.LLM_TIMEOUT_SECONDS,
-                      max_retries=config.LLM_MAX_RETRIES)
+        client = genai.Client(
+            api_key=config.GEMINI_API_KEY,
+            http_options=types.HttpOptions(timeout=int(config.LLM_TIMEOUT_SECONDS * 1000)),
+        )
+        models = [m for m in (config.LLM_MODEL_NAME, config.LLM_FALLBACK_MODEL_NAME) if m]
 
         def call(system: str, user: str) -> str:
-            resp = client.chat.completions.create(
-                model=config.LLM_MODEL_NAME,
-                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-                temperature=config.LLM_TEMPERATURE,
-                max_completion_tokens=config.LLM_MAX_OUTPUT_TOKENS,
-            )
-            return (resp.choices[0].message.content or "").strip()
+            last_error: Optional[Exception] = None
+            for model in models:
+                try:
+                    resp = client.models.generate_content(
+                        model=model,
+                        contents=user,
+                        config=types.GenerateContentConfig(
+                            system_instruction=system,
+                            temperature=config.LLM_TEMPERATURE,
+                            max_output_tokens=config.LLM_MAX_OUTPUT_TOKENS,
+                        ),
+                    )
+                    self.model_used = model
+                    return (resp.text or "").strip()
+                except Exception as e:  # model tidak tersedia, kuota habis, dsb.: coba model cadangan
+                    log.warning("Gemini %s gagal: %s", model, e)
+                    last_error = e
+            raise last_error or RuntimeError("Tidak ada model Gemini yang dikonfigurasi")
 
         return call
 
@@ -219,7 +234,7 @@ class RagEngine:
                         # LLM menilai konteks tidak menjawab pertanyaan
                         return {"answer": text, "sources": [], "mode": "no_match"}
                     return {"answer": text, "sources": [s for i, s in enumerate(sources, 1) if i in cited],
-                            "mode": "llm", "model": config.LLM_MODEL_NAME}
-            except Exception:
-                log.exception("Panggilan LLM gagal; memakai jawaban ekstraktif")
+                            "mode": "llm", "model": self.model_used}
+            except Exception as e:
+                log.warning("Panggilan LLM gagal (%s); memakai jawaban ekstraktif", type(e).__name__)
         return {"answer": extractive_answer(hits), "sources": sources, "mode": "retrieval"}

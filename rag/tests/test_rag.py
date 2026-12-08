@@ -91,6 +91,41 @@ def test_llm_without_citation_means_no_match(monkeypatch):
     assert res["mode"] == "no_match" and res["sources"] == []
 
 
+def test_gemini_falls_back_to_second_model(monkeypatch):
+    from google import genai
+
+    calls = []
+
+    class FakeModels:
+        def generate_content(self, model, contents, config):
+            calls.append(model)
+            if model == "model-utama":
+                raise RuntimeError("404 model not found")
+            return type("Resp", (), {"text": "• Bagi waktu riset dan analisis [S1]"})()
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            self.models = FakeModels()
+
+    monkeypatch.setattr(genai, "Client", FakeClient)
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "kunci-palsu")
+    monkeypatch.setattr(config, "LLM_MODEL_NAME", "model-utama")
+    monkeypatch.setattr(config, "LLM_FALLBACK_MODEL_NAME", "model-cadangan")
+    monkeypatch.setattr(config, "SIMILARITY_THRESHOLD", 0.0)
+    engine = rag.RagEngine(embed=fake_embed)
+    res = engine.answer("kesalahan tim business case")
+    assert calls == ["model-utama", "model-cadangan"]
+    assert res["mode"] == "llm" and res["model"] == "model-cadangan"
+
+
+def test_no_gemini_key_means_retrieval_only(monkeypatch):
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(config, "SIMILARITY_THRESHOLD", 0.0)
+    engine = rag.RagEngine(embed=fake_embed)
+    assert not engine.llm_enabled
+    assert engine.answer("tips esai")["mode"] == "retrieval"
+
+
 def test_no_match_above_threshold(monkeypatch):
     monkeypatch.setattr(config, "SIMILARITY_THRESHOLD", 1.01)
     engine = rag.RagEngine(embed=fake_embed, llm=None)
