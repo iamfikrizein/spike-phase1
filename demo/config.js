@@ -2,5 +2,5 @@
 // Kosongkan untuk memakai chatbot simulasi tanpa server.
 // Contoh: "https://spike-rag.vercel.app"
 window.SPIKE_CONFIG = {
-  ragApiUrl: ""
+  ragApiUrl: "https://spike-phase1.vercel.app"
 };
