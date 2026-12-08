@@ -4,6 +4,7 @@ import logging
 import threading
 import time
 from collections import defaultdict, deque
+from pathlib import Path
 from typing import Deque, Dict, Optional
 from urllib.parse import parse_qsl, urlencode
 
@@ -20,6 +21,15 @@ log = logging.getLogger("spike.api")
 _engine: Optional[RagEngine] = None
 _engine_lock = threading.Lock()
 _hits: Dict[str, Deque[float]] = defaultdict(deque)
+_last_error: Optional[str] = None
+
+
+def _describe(e: Exception) -> str:
+    """Ringkasan galat tanpa key, untuk diagnosis lewat /health."""
+    msg = str(e)
+    if config.GEMINI_API_KEY:
+        msg = msg.replace(config.GEMINI_API_KEY, "[KEY]")
+    return f"{type(e).__name__}: {msg[:300]}"
 
 PATH_PARAM = "__path"
 
@@ -91,6 +101,8 @@ def health():
         "indexed_chunks": _engine.chunk_count if _engine else 0,
         "model": _engine.model_used if _engine else config.LLM_MODEL_NAME,
         "embedding": config.EMBEDDING_MODEL_NAME,
+        "corpus_found": Path(config.CORPUS_PATH).exists(),
+        "last_error": _last_error,
     }
 
 
@@ -104,6 +116,8 @@ def chat(body: ChatRequest, request: Request):
     except NotConfigured:
         raise HTTPException(status_code=503, detail="Server RAG belum dikonfigurasi (GEMINI_API_KEY kosong).")
     except Exception as e:  # embedding gagal: kuota habis, key salah, jaringan
-        log.warning("Embedding gagal (%s)", type(e).__name__)
+        global _last_error
+        _last_error = _describe(e)
+        log.warning("Embedding gagal: %s", _last_error)
         raise HTTPException(status_code=503, detail="Layanan embedding sedang tidak tersedia.")
 
