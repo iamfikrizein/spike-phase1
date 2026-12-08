@@ -83,3 +83,20 @@ def chat(body: ChatRequest, request: Request):
     except Exception as e:  # embedding gagal: kuota habis, key salah, jaringan
         log.warning("Embedding gagal (%s)", type(e).__name__)
         raise HTTPException(status_code=503, detail="Layanan embedding sedang tidak tersedia.")
+
+
+BUILD = "routing-2"
+
+
+@app.exception_handler(404)
+async def not_found(request: Request, exc):
+    # Info diagnostik routing (tanpa data rahasia) untuk memeriksa rewrite Vercel.
+    from fastapi.responses import JSONResponse
+
+    return JSONResponse(status_code=404, content={
+        "detail": "Not Found",
+        "path": request.scope.get("path"),
+        "root_path": request.scope.get("root_path"),
+        "query": request.scope.get("query_string", b"").decode("latin-1")[:200],
+        "build": BUILD,
+    })
